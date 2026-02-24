@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tya Portfolio Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --gold: #c8a84b;
+    --gold-light: #e8c96b;
+    --orange: #e07b39;
+    --green: #3ddc97;
+    --red: #f56565;
+    --blue: #4dabf7;
+    --text: #e8eaf0;
+    --muted: #6b7a99;
+    --accent: #2d3f60;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 2rem;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(200,168,75,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(77,171,247,0.04) 0%, transparent 50%);
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand p {
+    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 0.25rem;
+  }
+
+  .period-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .period-badge span {
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* SECTION HEADERS */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* MONTH-TO-MONTH CHART */
+  .chart-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .chart-meta {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .chart-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .chart-stat .label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  .chart-stat .value {
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+
+  .chart-stat .value.pos { color: var(--green); }
+  .chart-stat .value.neg { color: var(--red); }
+  .chart-stat .value.gold { color: var(--gold); }
+
+  .chart-wrapper {
+    position: relative;
+    height: 280px;
+  }
+
+  /* ASSET CARDS */
+  .assets-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .asset-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .asset-card:hover {
+    border-color: var(--accent);
+  }
+
+  .asset-card.btc { border-top: 2px solid var(--orange); }
+  .asset-card.paxg { border-top: 2px solid var(--gold); }
+
+  .asset-card .corner-glow {
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    opacity: 0.07;
+  }
+
+  .asset-card.btc .corner-glow { background: var(--orange); }
+  .asset-card.paxg .corner-glow { background: var(--gold); }
+
+  .asset-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .asset-name {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .asset-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .btc .asset-icon { background: rgba(224,123,57,0.15); color: var(--orange); }
+  .paxg .asset-icon { background: rgba(200,168,75,0.15); color: var(--gold); }
+
+  .asset-name h3 {
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+
+  .asset-name small {
+    display: block;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .return-badge {
+    padding: 0.3rem 0.7rem;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .return-badge.pos {
+    background: rgba(61,220,151,0.12);
+    color: var(--green);
+    border: 1px solid rgba(61,220,151,0.2);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1rem;
+  }
+
+  .stat-item .stat-label {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+
+  .stat-item .stat-value {
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .stat-item .stat-value.highlight {
+    color: var(--green);
+  }
+
+  .stat-item .stat-value.cost {
+    color: var(--text);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1rem 0;
+  }
+
+  /* TRANSACTION TABLE */
+  .tx-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .asset-tab-row {
+    display: flex;
+    gap: 0;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .asset-tab {
+    padding: 0.6rem 1.25rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    color: var(--muted);
+  }
+
+  .asset-tab.active-btc {
+    color: var(--orange);
+    border-bottom-color: var(--orange);
+  }
+
+  .asset-tab.active-paxg {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.76rem;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: rgba(26,34,53,0.6); }
+
+  tbody td {
+    padding: 0.6rem 0.75rem;
+    color: var(--text);
+  }
+
+  tbody td.mono { font-family: 'DM Mono', monospace; }
+
+  .tx-date {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .tx-amount { font-weight: 500; }
+
+  .running-sum {
+    color: var(--blue);
+    font-size: 0.72rem;
+  }
+
+  .tx-hidden { display: none; }
+
+  footer {
+    text-align: center;
+    padding-top: 1.5rem;
+    color: var(--muted);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Portfolio Overview</h1>
+    <p>Tya · Assets Tracker · IDR &amp; USD</p>
+  </div>
+  <div class="period-badge">
+    Period: <span>Mar 31, 2025 → Jan 31, 2026</span>
+  </div>
+</header>
+
+<!-- Section 1: Month-to-Month Chart -->
+<p class="section-title">01 — Month-to-Month Portfolio Performance</p>
+
+<div class="chart-section">
+  <div class="chart-meta">
+    <div class="chart-stat">
+      <span class="label">Total Invested</span>
+      <span class="value gold">Rp 9.03B</span>
+    </div>
+    <div class="chart-stat">
+      <span class="label">Total Asset (Jan 31)</span>
+      <span class="value">Rp 9.45B</span>
+    </div>
+    <div class="chart-stat">
+      <span class="label">Total PnL (Jan 31)</span>
+      <span class="value pos">+Rp 1.55B</span>
+    </div>
+    <div class="chart-stat">
+      <span class="label">Best Month</span>
+      <span class="value pos">Sep 2025 (+Rp 2.28B)</span>
+    </div>
+  </div>
+  <div class="chart-wrapper">
+    <canvas id="mtmChart"></canvas>
+  </div>
+</div>
+
+<!-- Section 2: Asset Breakdown -->
+<p class="section-title">02 — BTC &amp; PAXG Position Summary (as of Jan 31, 2026)</p>
+
+<div class="assets-grid">
+  <!-- BTC Card -->
+  <div class="asset-card btc">
+    <div class="corner-glow"></div>
+    <div class="asset-header">
+      <div class="asset-name">
+        <div class="asset-icon">₿</div>
+        <div>
+          <h3>BITCOIN</h3>
+          <small>1.284128 BTC held</small>
+        </div>
+      </div>
+      <div class="return-badge pos">+3.21%</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-label">Cost Basis</div>
+        <div class="stat-value cost">$102,383.83</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Current Value</div>
+        <div class="stat-value">$105,671.85</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Avg Buy Price</div>
+        <div class="stat-value cost">$79,730 /BTC</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Current Price</div>
+        <div class="stat-value">~$82,290 /BTC</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-label">Return (USD)</div>
+        <div class="stat-value highlight">+$3,288.01</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Return (IDR)</div>
+        <div class="stat-value highlight">+Rp 53.3M</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAXG Card -->
+  <div class="asset-card paxg">
+    <div class="corner-glow"></div>
+    <div class="asset-header">
+      <div class="asset-name">
+        <div class="asset-icon">Au</div>
+        <div>
+          <h3>PAXOS GOLD</h3>
+          <small>11.792 PAXG held</small>
+        </div>
+      </div>
+      <div class="return-badge pos">+35.81%</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-label">Cost Basis</div>
+        <div class="stat-value cost">$43,839.39</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Current Value</div>
+        <div class="stat-value">$59,540.04</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Avg Buy Price</div>
+        <div class="stat-value cost">$3,717.59 /PAXG</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Current Price</div>
+        <div class="stat-value">~$5,050 /PAXG</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-label">Return (USD)</div>
+        <div class="stat-value highlight">+$15,700.65</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Return (IDR)</div>
+        <div class="stat-value highlight">+Rp 254.4M</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Section 3: Transactions -->
+<p class="section-title">03 — Transaction History</p>
+
+<div class="tx-section">
+  <div class="asset-tab-row">
+    <div class="asset-tab active-btc" id="tab-btc" onclick="showTab('btc')">₿ Bitcoin</div>
+    <div class="asset-tab" id="tab-paxg" onclick="showTab('paxg')">Au PAXG</div>
+  </div>
+
+  <!-- BTC Transactions -->
+  <div id="tx-btc">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>BTC Bought</th>
+          <th>Price (IDR/BTC)</th>
+          <th>Price (USD/BTC)</th>
+          <th>Invested (IDR)</th>
+          <th>Running Total (BTC)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="tx-date">Feb 28, 2025</td><td class="tx-amount">0.014831</td><td>Rp 1,348,480,000</td><td>$83,239</td><td>Rp 19,998,720</td><td class="running-sum">0.014831</td></tr>
+        <tr><td class="tx-date">Mar 05, 2025</td><td class="tx-amount">0.034595</td><td>Rp 1,444,928,000</td><td>$89,193</td><td>Rp 49,986,840</td><td class="running-sum">0.049426</td></tr>
+        <tr><td class="tx-date">Apr 09, 2025</td><td class="tx-amount">0.057907</td><td>Rp 1,312,406,000</td><td>$81,013</td><td>Rp 75,997,500</td><td class="running-sum">0.107333</td></tr>
+        <tr><td class="tx-date">Jun 12, 2025</td><td class="tx-amount">0.014207</td><td>Rp 1,759,486,000</td><td>$108,610</td><td>Rp 24,996,900</td><td class="running-sum">0.121540</td></tr>
+        <tr><td class="tx-date">Jun 16, 2025</td><td class="tx-amount">0.014337</td><td>Rp 1,743,046,000</td><td>$107,595</td><td>Rp 24,989,430</td><td class="running-sum">0.135877</td></tr>
+        <tr><td class="tx-date">Jun 23, 2025</td><td class="tx-amount">0.046422</td><td>Rp 1,658,851,000</td><td>$102,398</td><td>Rp 77,007,150</td><td class="running-sum">0.182299</td></tr>
+        <tr><td class="tx-date">Jun 23, 2025</td><td class="tx-amount">0.046432</td><td>Rp 1,658,853,000</td><td>$102,398</td><td>Rp 77,023,700</td><td class="running-sum">0.228731</td></tr>
+        <tr><td class="tx-date">Jul 10, 2025</td><td class="tx-amount">0.013858</td><td>Rp 1,803,187,000</td><td>$111,308</td><td>Rp 24,988,110</td><td class="running-sum">0.242589</td></tr>
+        <tr><td class="tx-date">Aug 04, 2025</td><td class="tx-amount">0.026372</td><td>Rp 1,895,296,000</td><td>$116,994</td><td>Rp 49,982,940</td><td class="running-sum">0.268961</td></tr>
+        <tr><td class="tx-date">Oct 12, 2025</td><td class="tx-amount">0.052842</td><td>Rp 1,892,203,000</td><td>$116,803</td><td>Rp 99,988,420</td><td class="running-sum">0.321803</td></tr>
+        <tr><td class="tx-date">Oct 20, 2025</td><td class="tx-amount">0.041218</td><td>Rp 1,819,305,000</td><td>$112,303</td><td>Rp 74,988,510</td><td class="running-sum">0.363021</td></tr>
+        <tr><td class="tx-date">Nov 06, 2025</td><td class="tx-amount">0.022929</td><td>Rp 1,743,875,000</td><td>$107,646</td><td>Rp 39,985,200</td><td class="running-sum">0.385950</td></tr>
+        <tr><td class="tx-date">Nov 14, 2025</td><td class="tx-amount">0.029933</td><td>Rp 1,670,127,000</td><td>$103,094</td><td>Rp 49,992,470</td><td class="running-sum">0.415883</td></tr>
+        <tr><td class="tx-date">Nov 19, 2025</td><td class="tx-amount">0.032458</td><td>Rp 1,540,412,000</td><td>$95,087</td><td>Rp 49,998,260</td><td class="running-sum">0.448341</td></tr>
+        <tr><td class="tx-date">Dec 04, 2025</td><td class="tx-amount">0.048233</td><td>Rp 1,554,939,000</td><td>$95,984</td><td>Rp 74,998,740</td><td class="running-sum">0.496574</td></tr>
+        <tr style="background:rgba(224,123,57,0.05)"><td class="tx-date">Jan 08, 2026</td><td class="tx-amount">0.032518</td><td>Rp 1,537,539,000</td><td>$94,910</td><td>Rp 49,997,040</td><td class="running-sum">0.529092</td></tr>
+        <tr style="border-bottom: 2px solid var(--orange); background:rgba(224,123,57,0.08)">
+          <td colspan="5" style="padding:0.5rem 0.75rem; font-size:0.68rem; color:var(--muted)">⬆ New purchases · ⬇ Legacy position (pre-period)</td>
+          <td></td>
+        </tr>
+        <tr><td colspan="6" style="padding:0.4rem 0.75rem; font-size:0.7rem; color:var(--muted); font-style:italic">+ 0.755036 BTC existing position (Existing + Dual Investment receipts)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PAXG Transactions -->
+  <div id="tx-paxg" class="tx-hidden">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>PAXG Bought</th>
+          <th>Price (USDT/PAXG)</th>
+          <th>Net Price (IDR)</th>
+          <th>Invested (USDT)</th>
+          <th>Running Total (PAXG)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="tx-date">May 13, 2025</td><td class="tx-amount">2.765770</td><td>$3,252.00</td><td>Rp 54,233,634</td><td>$9,030.80</td><td class="running-sum">2.765770</td></tr>
+        <tr><td class="tx-date">Jun 12, 2025</td><td class="tx-amount">0.492998</td><td>$3,388.76</td><td>Rp 55,525,355</td><td>$1,677.44</td><td class="running-sum">3.258768</td></tr>
+        <tr><td class="tx-date">Jun 12, 2025</td><td class="tx-amount">0.405155</td><td>$3,389.62</td><td>Rp 55,539,446</td><td>$1,378.90</td><td class="running-sum">3.663923</td></tr>
+        <tr><td class="tx-date">Jun 22, 2025</td><td class="tx-amount">0.893871</td><td>$3,422.36</td><td>Rp 56,075,929</td><td>$3,071.57</td><td class="running-sum">4.557794</td></tr>
+        <tr><td class="tx-date">Jul 10, 2025</td><td class="tx-amount">0.920164</td><td>$3,328.59</td><td>Rp 54,378,673</td><td>$3,075.28</td><td class="running-sum">5.477958</td></tr>
+        <tr><td class="tx-date">Aug 04, 2025</td><td class="tx-amount">0.897257</td><td>$3,361.01</td><td>Rp 55,728,983</td><td>$3,027.93</td><td class="running-sum">6.375215</td></tr>
+        <tr><td class="tx-date">Oct 28, 2025</td><td class="tx-amount">1.491345</td><td>$3,999.05</td><td>Rp 67,051,706</td><td>$5,988.18</td><td class="running-sum">7.866560</td></tr>
+        <tr><td class="tx-date">Nov 06, 2025</td><td class="tx-amount">0.595681</td><td>$3,980.60</td><td>Rp 67,142,931</td><td>$2,380.80</td><td class="running-sum">8.462241</td></tr>
+        <tr><td class="tx-date">Nov 30, 2025</td><td class="tx-amount">0.713503</td><td>$4,244.61</td><td>Rp 71,335,600</td><td>$3,040.84</td><td class="running-sum">9.175744</td></tr>
+        <tr><td class="tx-date">Dec 05, 2025</td><td class="tx-amount">1.050634</td><td>$4,241.98</td><td>Rp 71,341,048</td><td>$4,474.86</td><td class="running-sum">10.226378</td></tr>
+        <tr><td class="tx-date">Jan 08, 2026</td><td class="tx-amount">0.657630</td><td>$4,446.63</td><td>Rp 75,330,359</td><td>$2,936.11</td><td class="running-sum">10.884008</td></tr>
+        <tr style="background:rgba(200,168,75,0.08)"><td class="tx-date">Jan 31, 2026</td><td class="tx-amount">0.908412</td><td>$4,874.87</td><td>Rp 82,452,744</td><td>$4,446.37</td><td class="running-sum">11.792420</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:0.75rem; font-size:0.68rem; color:var(--muted); padding:0 0.75rem">
+      * PAXG purchased via USDT on Tokocrypto. IDR Net Price includes USDT/IDR conversion.
+    </div>
+  </div>
+</div>
+
+<footer>
+  Data as of January 31, 2026 · IDR/USD rate ~16,200 used for USD conversion · Unrealized PnL only, no realized transactions for BTC &amp; PAXG
+</footer>
+
+<script>
+// Month-to-Month Chart
+const labels = ['Mar 31', 'Apr 30', 'May 31', 'Jun 30', 'Jul 31', 'Aug 31', 'Sep 30', 'Oct 31', 'Nov 30', 'Dec 30', 'Jan 31'];
+const invested = [5732, 6061, 6239, 6553, 6628, 6812, 7313, 7588, 7836, 8002, 9025];
+const totalAsset = [6097, 7133, 7509, 7975, 8880, 8881, 9364, 9339, 8972, 9227, 9454];
+const pnl = [47.8, 531, 923, 1084, 1845, 1836, 2281, 2021, 1527, 1536, 1549];
+
+const ctx = document.getElementById('mtmChart').getContext('2d');
+
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [
+      {
+        label: 'Invested (Rp M)',
+        data: invested,
+        backgroundColor: 'rgba(107,122,153,0.35)',
+        borderColor: 'rgba(107,122,153,0.7)',
+        borderWidth: 1,
+        borderRadius: 3,
+        yAxisID: 'y',
+        order: 2,
+      },
+      {
+        label: 'Total Asset (Rp M)',
+        data: totalAsset,
+        backgroundColor: 'rgba(77,171,247,0.2)',
+        borderColor: 'rgba(77,171,247,0.8)',
+        borderWidth: 2,
+        borderRadius: 3,
+        yAxisID: 'y',
+        order: 1,
+      },
+      {
+        label: 'Total PnL (Rp M)',
+        data: pnl,
+        type: 'line',
+        borderColor: '#3ddc97',
+        backgroundColor: 'rgba(61,220,151,0.08)',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.35,
+        pointRadius: 4,
+        pointBackgroundColor: '#3ddc97',
+        pointBorderColor: '#0a0e1a',
+        pointBorderWidth: 2,
+        yAxisID: 'y2',
+        order: 0,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: {
+        labels: {
+          color: '#6b7a99',
+          font: { family: "'DM Mono', monospace", size: 11 },
+          boxWidth: 12,
+          padding: 20,
+        }
+      },
+      tooltip: {
+        backgroundColor: '#111827',
+        borderColor: '#1e2d45',
+        borderWidth: 1,
+        titleColor: '#e8eaf0',
+        bodyColor: '#6b7a99',
+        padding: 12,
+        titleFont: { family: "'DM Mono', monospace" },
+        bodyFont: { family: "'DM Mono', monospace", size: 12 },
+        callbacks: {
+          label: function(context) {
+            const val = context.parsed.y;
+            if (context.dataset.label.includes('PnL')) {
+              return ` PnL: Rp ${val.toFixed(0)}M`;
+            }
+            return ` ${context.dataset.label.split(' ')[0]} ${context.dataset.label.split(' ')[1]}: Rp ${val.toFixed(0)}M`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        ticks: { color: '#6b7a99', font: { family: "'DM Mono', monospace", size: 11 } },
+        grid: { color: 'rgba(30,45,69,0.5)' }
+      },
+      y: {
+        position: 'left',
+        ticks: {
+          color: '#6b7a99',
+          font: { family: "'DM Mono', monospace", size: 11 },
+          callback: v => `${v.toFixed(0)}M`
+        },
+        grid: { color: 'rgba(30,45,69,0.4)' }
+      },
+      y2: {
+        position: 'right',
+        ticks: {
+          color: '#3ddc97',
+          font: { family: "'DM Mono', monospace", size: 11 },
+          callback: v => `${v.toFixed(0)}M`
+        },
+        grid: { drawOnChartArea: false }
+      }
+    }
+  }
+});
+
+// Tab switching
+function showTab(asset) {
+  document.getElementById('tx-btc').classList.add('tx-hidden');
+  document.getElementById('tx-paxg').classList.add('tx-hidden');
+  document.getElementById('tab-btc').className = 'asset-tab';
+  document.getElementById('tab-paxg').className = 'asset-tab';
+
+  document.getElementById(`tx-${asset}`).classList.remove('tx-hidden');
+  document.getElementById(`tab-${asset}`).className = `asset-tab active-${asset}`;
+}
+</script>
+</body>
+</html>
